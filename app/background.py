@@ -29,14 +29,21 @@ async def _run_tasks(settings: Settings) -> None:
     if async_session_factory is None:
         return
 
-    async with async_session_factory() as session:
-        await close_expired_polls(session)
-        await close_fully_voted_polls(session)
-        await deliver_results(session, settings)
-        await cleanup_expired_drafts(session)
-        await cleanup_delivered_polls(session)
-        await cleanup_old_rate_limit_records(session, settings)
-        await session.commit()
+    tasks = [
+        lambda s: close_expired_polls(s),
+        lambda s: close_fully_voted_polls(s),
+        lambda s: deliver_results(s, settings),
+        lambda s: cleanup_expired_drafts(s),
+        lambda s: cleanup_delivered_polls(s),
+        lambda s: cleanup_old_rate_limit_records(s, settings),
+    ]
+    for task_fn in tasks:
+        try:
+            async with async_session_factory() as session:
+                await task_fn(session)
+                await session.commit()
+        except Exception:
+            logger.exception("background_task_error")
 
 
 async def close_expired_polls(session: AsyncSession) -> None:

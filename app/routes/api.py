@@ -169,10 +169,13 @@ async def create_poll(
         parsed = urlparse(url)
         if parsed.scheme not in ("http", "https"):
             raise HTTPException(status_code=400, detail="Only http/https URLs are supported")
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            resp = await client.get(url)
-            resp.raise_for_status()
-            content = resp.text
+        try:
+            async with httpx.AsyncClient(timeout=10.0, follow_redirects=False) as client:
+                resp = await client.get(url)
+                resp.raise_for_status()
+                content = resp.text
+        except httpx.HTTPError as e:
+            raise HTTPException(status_code=400, detail=f"Failed to fetch URL: {type(e).__name__}")
 
     data = parse_poll_markdown(content)
     errors = validate_poll_data(data)

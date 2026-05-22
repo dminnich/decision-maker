@@ -75,9 +75,13 @@ def validate_poll_data(data: PollData) -> list[str]:
         errors.append("Question is required")
     elif len(data.question) > 500:
         errors.append("Question must be 500 characters or fewer")
+    elif "\n" in data.question or "\r" in data.question:
+        errors.append("Question must not contain newline characters")
 
     if not data.participants:
         errors.append("At least one participant is required")
+    elif len(data.participants) > 100:
+        errors.append("Maximum 100 participants allowed")
 
     for email in data.participants:
         if not EMAIL_REGEX.match(email):

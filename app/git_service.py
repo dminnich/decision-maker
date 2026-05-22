@@ -27,7 +27,7 @@ async def _commit_gitlab(filename: str, content: str, settings: Settings) -> str
     encoded_path = urllib.parse.quote(filepath, safe="")
     url = f"{settings.git_api_url}/projects/{encoded_repo}/repository/files/{encoded_path}"
 
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(
             url,
             headers={"PRIVATE-TOKEN": settings.git_api_token},
@@ -49,7 +49,7 @@ async def _commit_gitea(filename: str, content: str, settings: Settings) -> str:
     url = f"{settings.git_api_url}/repos/{settings.git_repo}/contents/{filepath}"
     encoded = base64.b64encode(content.encode()).decode()
 
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.post(
             url,
             headers={"Authorization": f"token {settings.git_api_token}"},
@@ -72,7 +72,7 @@ async def _commit_github(filename: str, content: str, settings: Settings) -> str
     url = f"https://api.github.com/repos/{settings.git_repo}/contents/{filepath}"
     encoded = base64.b64encode(content.encode()).decode()
 
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.put(
             url,
             headers={

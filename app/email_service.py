@@ -43,7 +43,7 @@ async def send_email(
     msg = MIMEMultipart()
     msg["From"] = settings.email_from
     msg["To"] = to
-    msg["Subject"] = subject
+    msg["Subject"] = subject.replace("\r", "").replace("\n", "")
     msg.attach(MIMEText(html_body, "html"))
 
     if attachment:
