@@ -115,7 +115,7 @@ async def test_create_poll_ftp_url_rejected(client, db_session):
 
 
 async def test_create_poll_url_fetch_fails(client, db_session):
-    """Unreachable URL causes unhandled exception that propagates through ASGI transport."""
+    """Unreachable URL returns 400 with error message."""
     _, key = await _create_user(db_session)
     with patch("app.routes.api.httpx.AsyncClient") as mock_cls:
         mock_client = AsyncMock()
@@ -124,12 +124,13 @@ async def test_create_poll_url_fetch_fails(client, db_session):
         mock_client.__aexit__ = AsyncMock(return_value=False)
         mock_cls.return_value = mock_client
 
-        with pytest.raises(httpx.ConnectError):
-            await client.post(
-                "/api/v1/polls",
-                headers={"Authorization": f"Bearer {key}"},
-                data={"url": "https://example.com/poll.md"},
-            )
+        resp = await client.post(
+            "/api/v1/polls",
+            headers={"Authorization": f"Bearer {key}"},
+            data={"url": "https://example.com/poll.md"},
+        )
+        assert resp.status_code == 400
+        assert "fetch" in resp.json()["detail"].lower()
 
 
 async def test_force_close_empty_comment_rejected(client, db_session):
