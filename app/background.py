@@ -123,8 +123,9 @@ async def cleanup_expired_drafts(session: AsyncSession) -> None:
 
 
 async def cleanup_delivered_polls(session: AsyncSession) -> None:
+    grace = datetime.now(timezone.utc) - timedelta(hours=1)
     result = await session.execute(
-        select(Poll).where(Poll.results_delivered == True)
+        select(Poll).where(Poll.results_delivered == True, Poll.results_delivered_at <= grace)
     )
     polls = result.scalars().all()
     for poll in polls:

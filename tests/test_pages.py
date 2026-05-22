@@ -131,3 +131,64 @@ async def test_vote_submit_web(client, db_session):
     resp2 = await client.get(f"/polls/vote/{vote_token}")
     assert resp2.status_code == 200
     assert "already" in resp2.text.lower() or "previous" in resp2.text.lower() or "closed" in resp2.text.lower()
+
+
+async def test_poll_preview_page(client, db_session):
+    user = User(email="p@ex.com", api_key_hash="h",
+                api_key_expires_at=datetime.now(timezone.utc) + timedelta(days=90))
+    db_session.add(user)
+    await db_session.flush()
+
+    preview_token = generate_magic_token()
+    poll = Poll(
+        user_id=user.id, question="Preview me?", options=["X", "Y"],
+        closes_in_seconds=3600, status="draft",
+        preview_token_hash=hash_token(preview_token, SECRET),
+        preview_token_expires_at=datetime.now(timezone.utc) + timedelta(hours=24),
+    )
+    db_session.add(poll)
+    await db_session.flush()
+    p1 = Participant(poll_id=poll.id, email="v@ex.com", vote_token_hash="h")
+    db_session.add(p1)
+    await db_session.commit()
+
+    resp = await client.get(f"/polls/preview/{preview_token}")
+    assert resp.status_code == 200
+    assert "Preview me?" in resp.text
+
+
+async def test_poll_preview_invalid_token(client):
+    resp = await client.get("/polls/preview/invalid-token-value")
+    assert resp.status_code == 200
+    assert "invalid" in resp.text.lower()
+
+
+async def test_web_approve_poll(client, db_session):
+    user = User(email="p@ex.com", api_key_hash="h",
+                api_key_expires_at=datetime.now(timezone.utc) + timedelta(days=90))
+    db_session.add(user)
+    await db_session.flush()
+
+    preview_token = generate_magic_token()
+    poll = Poll(
+        user_id=user.id, question="Approve web?", options=["X", "Y"],
+        closes_in_seconds=3600, status="draft", debug_mode=True,
+        preview_token_hash=hash_token(preview_token, SECRET),
+        preview_token_expires_at=datetime.now(timezone.utc) + timedelta(hours=24),
+    )
+    db_session.add(poll)
+    await db_session.flush()
+    p1 = Participant(poll_id=poll.id, email="v@ex.com", vote_token_hash="placeholder")
+    db_session.add(p1)
+    await db_session.commit()
+
+    resp = await client.post(f"/polls/preview/{preview_token}/approve")
+    assert resp.status_code == 200
+    await db_session.refresh(poll)
+    assert poll.status == "open"
+
+
+async def test_web_signup_submit(client):
+    resp = await client.post("/auth/signup", data={"email": "new@example.com"})
+    assert resp.status_code == 200
+    assert "sent" in resp.text.lower() or "signup" in resp.text.lower()

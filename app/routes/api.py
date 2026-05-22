@@ -159,9 +159,17 @@ async def create_poll(
         raise HTTPException(status_code=400, detail="Provide either file or url")
 
     if file:
-        content = (await file.read()).decode("utf-8")
+        MAX_UPLOAD_BYTES = 1_048_576
+        raw = await file.read(MAX_UPLOAD_BYTES + 1)
+        if len(raw) > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=400, detail="File too large (max 1MB)")
+        content = raw.decode("utf-8")
     else:
-        async with httpx.AsyncClient() as client:
+        from urllib.parse import urlparse
+        parsed = urlparse(url)
+        if parsed.scheme not in ("http", "https"):
+            raise HTTPException(status_code=400, detail="Only http/https URLs are supported")
+        async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.get(url)
             resp.raise_for_status()
             content = resp.text

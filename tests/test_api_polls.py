@@ -263,3 +263,94 @@ async def test_debug_mode_disabled_returns_403(client, db_session, monkeypatch):
     assert resp.status_code == 403
 
     app.dependency_overrides.pop(get_settings, None)
+
+
+async def _create_user_with_email(db_session, email):
+    key = generate_api_key()
+    user = User(
+        email=email,
+        api_key_hash=hash_token(key, SECRET),
+        api_key_expires_at=datetime.now(timezone.utc) + timedelta(days=90),
+    )
+    db_session.add(user)
+    await db_session.commit()
+    return user, key
+
+
+async def test_another_user_cannot_approve(client, db_session):
+    user_a, key_a = await _create_user_with_email(db_session, "a@example.com")
+    user_b, key_b = await _create_user_with_email(db_session, "b@example.com")
+
+    resp = await client.post(
+        "/api/v1/polls",
+        headers={"Authorization": f"Bearer {key_a}"},
+        files={"file": ("poll.md", VALID_MD, "text/markdown")},
+        data={"debug": "true"},
+    )
+    poll_id = resp.json()["poll_id"]
+
+    resp2 = await client.post(
+        f"/api/v1/polls/{poll_id}/approve",
+        headers={"Authorization": f"Bearer {key_b}"},
+    )
+    assert resp2.status_code == 403
+
+
+async def test_another_user_cannot_force_close(client, db_session):
+    user_a, key_a = await _create_user_with_email(db_session, "c@example.com")
+    user_b, key_b = await _create_user_with_email(db_session, "d@example.com")
+
+    resp = await client.post(
+        "/api/v1/polls",
+        headers={"Authorization": f"Bearer {key_a}"},
+        files={"file": ("poll.md", VALID_MD, "text/markdown")},
+        data={"debug": "true"},
+    )
+    poll_id = resp.json()["poll_id"]
+    await client.post(f"/api/v1/polls/{poll_id}/approve",
+                      headers={"Authorization": f"Bearer {key_a}"})
+
+    resp2 = await client.post(
+        f"/api/v1/polls/{poll_id}/close",
+        headers={"Authorization": f"Bearer {key_b}"},
+        json={"comment": "Hijack!"},
+    )
+    assert resp2.status_code == 403
+
+
+async def test_vote_on_closed_poll_returns_410(client, db_session):
+    user, key = await _create_user(db_session)
+    resp = await client.post(
+        "/api/v1/polls",
+        headers={"Authorization": f"Bearer {key}"},
+        files={"file": ("poll.md", VALID_MD, "text/markdown")},
+        data={"debug": "true"},
+    )
+    poll_id = resp.json()["poll_id"]
+    approve_resp = await client.post(
+        f"/api/v1/polls/{poll_id}/approve",
+        headers={"Authorization": f"Bearer {key}"},
+    )
+    links = approve_resp.json()["debug_participant_links"]
+    token = list(links.values())[0].split("/")[-1]
+
+    await client.post(
+        f"/api/v1/polls/{poll_id}/close",
+        headers={"Authorization": f"Bearer {key}"},
+        json={"comment": "Done early"},
+    )
+
+    get_resp = await client.get(f"/api/v1/vote/{token}")
+    assert get_resp.status_code == 410
+
+    post_resp = await client.post(f"/api/v1/vote/{token}", json={"option": "Red"})
+    assert post_resp.status_code == 410
+
+
+async def test_approve_nonexistent_poll_404(client, db_session):
+    user, key = await _create_user(db_session)
+    resp = await client.post(
+        "/api/v1/polls/nonexistent-id/approve",
+        headers={"Authorization": f"Bearer {key}"},
+    )
+    assert resp.status_code == 404

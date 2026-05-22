@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 
 
 class PollCreateResponse(BaseModel):
@@ -26,7 +26,7 @@ class PollApproveResponse(BaseModel):
 
 
 class PollCloseRequest(BaseModel):
-    comment: str
+    comment: str = Field(..., min_length=1, max_length=2000)
 
 
 class PollCloseResponse(BaseModel):
@@ -81,7 +81,7 @@ class VotePollResponse(BaseModel):
 
 class VoteSubmitRequest(BaseModel):
     option: str
-    comment: str | None = None
+    comment: str | None = Field(None, max_length=2000)
 
 
 class VoteSubmitResponse(BaseModel):

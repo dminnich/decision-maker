@@ -37,6 +37,10 @@ async def signup_submit(
     settings: Settings = Depends(get_settings),
 ):
     from app.email_service import check_rate_limit, record_email_sent, send_signup_email
+    from app.markdown_parser import EMAIL_REGEX
+
+    if not EMAIL_REGEX.match(email):
+        return templates.TemplateResponse(request, "signup.html", {"message": "Please enter a valid email address."})
 
     if not await check_rate_limit(email, db, settings):
         return templates.TemplateResponse(request, "signup.html", {
@@ -258,7 +262,7 @@ async def submit_vote_web(
         })
 
     participant.voted_option = option
-    participant.comment = comment if comment else None
+    participant.comment = comment[:2000] if comment else None
     participant.voted_at = datetime.now(timezone.utc)
 
     all_voted = all(p.voted_at is not None for p in poll.participants)

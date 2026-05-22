@@ -73,6 +73,8 @@ def validate_poll_data(data: PollData) -> list[str]:
 
     if not data.question:
         errors.append("Question is required")
+    elif len(data.question) > 500:
+        errors.append("Question must be 500 characters or fewer")
 
     if not data.participants:
         errors.append("At least one participant is required")
@@ -101,6 +103,9 @@ def validate_poll_data(data: PollData) -> list[str]:
     for opt in data.options:
         if not opt:
             errors.append("Options cannot be empty")
+            break
+        if len(opt) > 1024:
+            errors.append(f"Option too long (max 1024 chars): {opt[:50]}...")
             break
 
     return errors
