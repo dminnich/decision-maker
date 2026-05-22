@@ -83,6 +83,7 @@ async def deliver_results(session: AsyncSession, settings: Settings) -> None:
             if pollster_email:
                 all_emails.append(pollster_email)
 
+            all_sent = True
             if poll.results_delivery == "git":
                 filename = sanitize_filename(poll.question, pollster_email or "unknown")
                 link = await commit_results(filename, results_md, settings)
@@ -91,16 +92,21 @@ async def deliver_results(session: AsyncSession, settings: Settings) -> None:
                         await send_results_email(email, poll.question, results_md, settings, link=link)
                     except Exception:
                         logger.exception("results_email_failed", email=email)
+                        all_sent = False
             else:
                 for email in all_emails:
                     try:
                         await send_results_email(email, poll.question, results_md, settings)
                     except Exception:
                         logger.exception("results_email_failed", email=email)
+                        all_sent = False
 
-            poll.results_delivered = True
-            poll.results_delivered_at = datetime.now(timezone.utc)
-            logger.info("results_delivered", poll_id=str(poll.id), method=poll.results_delivery)
+            if all_sent:
+                poll.results_delivered = True
+                poll.results_delivered_at = datetime.now(timezone.utc)
+                logger.info("results_delivered", poll_id=str(poll.id), method=poll.results_delivery)
+            else:
+                logger.warning("results_partially_delivered", poll_id=str(poll.id))
         except Exception:
             logger.exception("deliver_results_failed", poll_id=str(poll.id))
 

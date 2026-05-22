@@ -38,7 +38,7 @@ class PollCloseResponse(BaseModel):
 
 
 class SignupRequest(BaseModel):
-    email: str
+    email: EmailStr
 
 
 class SignupResponse(BaseModel):

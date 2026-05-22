@@ -58,7 +58,7 @@ def parse_poll_markdown(content: str) -> PollData:
             if rest:
                 current_section = None
         elif current_section == "participants" and stripped.startswith("- "):
-            data.participants.append(stripped[2:].strip())
+            data.participants.append(stripped[2:].strip().lower())
         elif current_section == "options" and stripped.startswith("- "):
             data.options.append(stripped[2:].strip())
 

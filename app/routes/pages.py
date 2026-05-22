@@ -10,7 +10,7 @@ from sqlalchemy.orm import selectinload
 from app.config import Settings, get_settings
 from app.database import get_db
 from app.email_service import send_vote_request_email
-from app.main import templates
+from app.templating import templates
 from app.models import MagicToken, Participant, Poll, User, ensure_aware
 from app.security import generate_api_key, generate_magic_token, hash_token
 
@@ -158,6 +158,8 @@ async def approve_poll_web(
 
     if not poll or poll.status != "draft":
         return templates.TemplateResponse(request, "poll_preview.html", {"error": "Cannot approve this poll."})
+    if ensure_aware(poll.preview_token_expires_at) < datetime.now(timezone.utc):
+        return templates.TemplateResponse(request, "poll_preview.html", {"error": "This draft has expired."})
 
     now = datetime.now(timezone.utc)
     poll.status = "open"

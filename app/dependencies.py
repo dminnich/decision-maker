@@ -1,3 +1,5 @@
+import hmac as hmac_mod
+
 from fastapi import Depends, Header, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -34,5 +36,5 @@ async def require_admin(
         raise HTTPException(status_code=401, detail="Invalid authorization header format")
 
     token = authorization[7:]
-    if token != settings.admin_api_token:
+    if not hmac_mod.compare_digest(token, settings.admin_api_token):
         raise HTTPException(status_code=403, detail="Forbidden")

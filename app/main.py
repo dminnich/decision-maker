@@ -2,14 +2,9 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
-
 from app.config import get_settings
 from app.database import dispose_engine, init_engine
 from app.logging_config import setup_logging
-
-
-templates = Jinja2Templates(directory="app/templates")
 
 
 @asynccontextmanager
