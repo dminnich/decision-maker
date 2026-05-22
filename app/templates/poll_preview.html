@@ -7,7 +7,7 @@
 <div class="message message-error">{{ error }}</div>
 
 {% elif approved %}
-<div class="message message-success">Poll has been approved and is now live! Voting emails have been sent to participants.</div>
+<div class="message message-success">Poll has been approved and is now live! Voting links have been sent to participants.</div>
 <div class="card">
     <h3>{{ poll.question }}</h3>
     <p>Closes at: {{ poll.closes_at.strftime('%Y-%m-%d %H:%M UTC') }}</p>

@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.config import get_settings
-from app.database import Base, dispose_engine, engine, init_engine
+from app.database import Base, dispose_engine, init_engine
 from app.logging_config import setup_logging
 
 
@@ -29,12 +29,7 @@ async def lifespan(app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    settings = get_settings()
-    docs_kwargs = {}
-    if not settings.enable_debug_mode:
-        docs_kwargs = {"docs_url": None, "redoc_url": None, "openapi_url": None}
-
-    app = FastAPI(title="Decision Maker", version="1.0.0", lifespan=lifespan, **docs_kwargs)
+    app = FastAPI(title="Decision Maker", version="1.0.0", lifespan=lifespan)
     app.mount("/static", StaticFiles(directory="static"), name="static")
 
     from app.routes.api import router as api_router

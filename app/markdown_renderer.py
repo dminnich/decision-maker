@@ -18,7 +18,7 @@ def render_results(poll, participants) -> str:
     lines.append("")
 
     if poll.force_close_comment:
-        lines.append("> **Notice:** This poll was closed early by the pollster before its scheduled end date and before full participation.")
+        lines.append("> **Notice:** This poll was closed by the pollster before its scheduled end date and before full participation.")
         lines.append(f"> **Reason:** {poll.force_close_comment}")
         lines.append("")
 
@@ -71,9 +71,9 @@ def sanitize_filename(question: str, pollster_email: str) -> str:
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H%M%SZ")
     q = re.sub(r"[^\w\s-]", "", question)[:50].strip()
     q = re.sub(r"\s+", "_", q)
-    p = pollster_email.split("@")[0]
-    p = re.sub(r"[^\w-]", "", p)
-    return f"{now}_{q}_{p}.md"
+    p = pollster_email.replace("@", "_at_")
+    p = re.sub(r"[^\w.-]", "", p)
+    return f"{now}_{p}--{q}.md"
 
 
 def _fmt_dt(dt: datetime | None) -> str:

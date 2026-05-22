@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     admin_api_token: str
 
     enable_debug_mode: bool = False
+    enable_ssrf_protection: bool = True
 
     git_forge_type: str = "gitlab"
     git_api_url: str = ""

@@ -38,7 +38,7 @@ the application should have a health endpoint that a monitoring system can hit t
 
 note that i do NOT want the web page to allow people to create polls, see polls they need to vote on or see past polls they voted on and their results.  the ultimate intent is for this application to be used in gitops flows.  meaning somebody commits a poll template to a repo and a ci/cd flow runs to submit it to the app.  then particpants get emails.  once everybody has voted or the polling window closes the resulting markdown is commited to that same repo and people would recive a link back to the repo to see the results insted of the markdown results in the email.  go ahead and do your best to implement this as well but give me an option in the app settings to either post the results to git or send it to the participants as an attachment.
 
-i'd like you to plan this out with me before we build it.  ask as many clarifying questions as nce.  when i tell you to build it i want you to use specification and test driven development practices.  meaning refer to this information and build your own test cases to ensure
+i'd like you to plan this out with me before we build it.  ask as many clarifying questions as needed.  when i tell you to build it i want you to use specification and test driven development practices.  meaning refer to this information and build your own test cases to ensure the code you write is functional.
 Let me check what's already in the working directory and any existing memory before diving into questions.
 
 Bash List project directory contents
@@ -1637,3 +1637,11 @@ You can run /export in your terminal and it will save the full conversation. The
 Alternatively, I can keep maintaining the structured summary I've been writing to that file, which captures all the decisions and reasoning. Want me to proceed with the plan approval instead?
 
 Claude’s Plan stateless-hatching-starfish.md
+
+build our plan. when you are done building it spin off a subagent to do an independent code review and suggest improvements. then do a second loop of a different code review subagent. next run 2 loops of qa subagents... then do 2 rounds of a security auditing and improvement subagent.
+
+any python modules you plan on using need to be baked into the Dockerfile"
+
+"build and spin up docker containers for this. don't pip install locally"
+
+"run through code cleanup, qa, security checks one more time. then do any remaining check you think i should do before i ship this app"

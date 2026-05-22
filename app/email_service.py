@@ -90,7 +90,7 @@ async def send_vote_request_email(
     <p>You've been asked to help decide: <strong>{escaped_q}</strong></p>
     <p>Click the link below to cast your vote:</p>
     <p><a href="{vote_url}">{vote_url}</a></p>
-    <p>Your vote link is one-time use. Once you submit your vote, the link will no longer work.</p>
+    <p>Your vote link is one-time use. Once you submit your vote, you can't change it.</p>
     """
     await send_email(email, f"Your vote is needed to help decide: {question}", html, settings)
 
@@ -101,7 +101,10 @@ async def send_results_email(
     results_md: str,
     settings: Settings,
     link: str | None = None,
+    pollster_email: str = "unknown",
 ) -> None:
+    from app.markdown_renderer import sanitize_filename
+
     escaped_q = html_mod.escape(question)
     if link:
         html = f"""
@@ -115,5 +118,5 @@ async def send_results_email(
         <h2>Decision Results: {escaped_q}</h2>
         <p>The poll has closed. The results are attached as a markdown file.</p>
         """
-        filename = f"results_{question[:30].replace(' ', '_')}.md"
+        filename = sanitize_filename(question, pollster_email)
         await send_email(to, f"Decision Results: {question}", html, settings, attachment=(filename, results_md))

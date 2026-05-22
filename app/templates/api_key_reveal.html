@@ -27,7 +27,10 @@
     <h3>Key Rotation</h3>
     <p>Your key expires in 90 days. To rotate it:</p>
     <ul>
-        <li><strong>Via API:</strong> <code>POST /api/v1/auth/rotate</code> with your current key</li>
+        <li><strong>Via API:</strong>
+            <pre>curl -X POST {{ base_url }}/api/v1/auth/rotate \
+  -H "Authorization: Bearer {{ api_key }}"</pre>
+        </li>
         <li><strong>Via web:</strong> Use the <a href="/auth/signup">signup page</a> with your email — you'll get a new key</li>
     </ul>
 </div>

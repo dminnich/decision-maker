@@ -92,20 +92,23 @@ async def deliver_results(session: AsyncSession, settings: Settings) -> None:
 
             if poll.results_delivery == "git":
                 filename = sanitize_filename(poll.question, pollster_email or "unknown")
-                link = await commit_results(filename, results_md, settings)
-                poll.results_delivered = True
-                poll.results_delivered_at = datetime.now(timezone.utc)
-                logger.info("results_delivered", poll_id=str(poll.id), method="git")
-                for email in all_emails:
-                    try:
-                        await send_results_email(email, poll.question, results_md, settings, link=link)
-                    except Exception:
-                        logger.exception("results_notification_email_failed", email=email)
+                try:
+                    link = await commit_results(filename, results_md, settings)
+                    poll.results_delivered = True
+                    poll.results_delivered_at = datetime.now(timezone.utc)
+                    logger.info("results_delivered", poll_id=str(poll.id), method="git")
+                    for email in all_emails:
+                        try:
+                            await send_results_email(email, poll.question, results_md, settings, link=link, pollster_email=pollster_email or "unknown")
+                        except Exception:
+                            logger.exception("results_notification_email_failed", email=email)
+                except Exception:
+                    logger.exception("git_commit_failed_will_retry", poll_id=str(poll.id), forge=settings.git_forge_type)
             else:
                 all_sent = True
                 for email in all_emails:
                     try:
-                        await send_results_email(email, poll.question, results_md, settings)
+                        await send_results_email(email, poll.question, results_md, settings, pollster_email=pollster_email or "unknown")
                     except Exception:
                         logger.exception("results_email_failed", email=email)
                         all_sent = False

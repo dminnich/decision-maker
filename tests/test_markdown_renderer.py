@@ -61,7 +61,7 @@ def test_render_force_close():
         _make_participant("b@ex.com"),
     ]
     result = render_results(poll, participants)
-    assert "closed early" in result
+    assert "closed by the pollster" in result
     assert "We decided in a meeting instead." in result
 
 
@@ -95,7 +95,8 @@ def test_render_deleted_user():
 def test_sanitize_filename():
     fn = sanitize_filename("What color should we use?", "alice@example.com")
     assert fn.endswith(".md")
-    assert "alice" in fn
+    assert "alice_at_example.com" in fn
+    assert "--" in fn
     assert "What_color" in fn
     assert " " not in fn
     assert "?" not in fn
@@ -105,5 +106,5 @@ def test_sanitize_filename_special_chars():
     fn = sanitize_filename("Will we use C++ or C#?!@", "bob.smith@example.com")
     assert "?" not in fn
     assert "!" not in fn
-    assert "@" not in fn
-    assert "bobsmith" in fn
+    assert "bob.smith_at_example.com" in fn
+    assert "--" in fn

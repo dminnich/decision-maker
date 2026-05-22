@@ -170,10 +170,11 @@ async def create_poll(
         parsed = urlparse(url)
         if parsed.scheme not in ("http", "https"):
             raise HTTPException(status_code=400, detail="Only http/https URLs are supported")
-        try:
-            validate_url_target(parsed.hostname)
-        except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+        if settings.enable_ssrf_protection:
+            try:
+                validate_url_target(parsed.hostname)
+            except ValueError as e:
+                raise HTTPException(status_code=400, detail=str(e))
         try:
             async with httpx.AsyncClient(timeout=10.0, follow_redirects=False) as client:
                 resp = await client.get(url)
