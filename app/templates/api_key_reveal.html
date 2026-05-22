@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Your API Key - Decision Maker{% endblock %}
+{% block content %}
+<h1>Your API Key</h1>
+
+{% if error %}
+<div class="message message-error">{{ error }}</div>
+{% elif api_key %}
+<div class="message message-success">Your API key has been generated successfully.</div>
+
+<div class="card">
+    <h3>API Key</h3>
+    <pre>{{ api_key }}</pre>
+    <p class="muted"><strong>Copy this now.</strong> It will not be shown again.</p>
+    <p class="muted">Expires: {{ expires_at }}</p>
+</div>
+
+<div class="card">
+    <h3>How to Use</h3>
+    <p>Include your API key in the Authorization header:</p>
+    <pre>curl -X POST {{ base_url }}/api/v1/polls \
+  -H "Authorization: Bearer {{ api_key }}" \
+  -F "file=@poll.md"</pre>
+</div>
+
+<div class="card">
+    <h3>Key Rotation</h3>
+    <p>Your key expires in 90 days. To rotate it:</p>
+    <ul>
+        <li><strong>Via API:</strong> <code>POST /api/v1/auth/rotate</code> with your current key</li>
+        <li><strong>Via web:</strong> Use the <a href="/auth/signup">signup page</a> with your email — you'll get a new key</li>
+    </ul>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Poll Preview - Decision Maker{% endblock %}
+{% block content %}
+<h1>Poll Preview</h1>
+
+{% if error %}
+<div class="message message-error">{{ error }}</div>
+
+{% elif approved %}
+<div class="message message-success">Poll has been approved and is now live! Voting emails have been sent to participants.</div>
+<div class="card">
+    <h3>{{ poll.question }}</h3>
+    <p>Closes at: {{ poll.closes_at.strftime('%Y-%m-%d %H:%M UTC') }}</p>
+</div>
+
+{% elif poll %}
+<div class="message message-info">
+    <strong>This is a preview.</strong> Once you post this poll, no further edits can be made.
+</div>
+
+<div class="card">
+    <h3>{{ poll.question }}</h3>
+    <p><strong>Pollster:</strong> {{ poll.user.email if poll.user else 'Unknown' }}</p>
+    <p><strong>Closes in:</strong> {{ (poll.closes_in_seconds // 3600) }}h after approval</p>
+    <p><strong>Results delivery:</strong> {{ poll.results_delivery }}</p>
+    <p><strong>Voting delivery:</strong> {{ poll.voting_delivery }}</p>
+
+    <h4>Options</h4>
+    <ul>
+    {% for option in poll.options %}
+        <li>{{ option }}</li>
+    {% endfor %}
+    </ul>
+
+    <h4>Participants</h4>
+    <ul>
+    {% for p in poll.participants %}
+        <li>{{ p.email }}</li>
+    {% endfor %}
+    </ul>
+</div>
+
+<div class="card">
+    <h3>Next Steps</h3>
+
+    <h4>Option 1: Post this poll</h4>
+    <form method="post" action="/polls/preview/{{ token }}/approve">
+        <button type="submit" class="btn">Post Poll &amp; Notify Participants</button>
+    </form>
+    <p class="muted" style="margin-top: 0.5rem;">Or via API:</p>
+    <pre>curl -X POST {{ base_url }}/api/v1/polls/{{ poll.id }}/approve \
+  -H "Authorization: Bearer dm_your_api_key"</pre>
+
+    <h4>Option 2: Edit and resubmit</h4>
+    <p>If you don't like what you see, edit your markdown file and submit it again via the API. Don't worry about this draft — it will self-destruct in 24 hours.</p>
+</div>
+{% endif %}
+{% endblock %}

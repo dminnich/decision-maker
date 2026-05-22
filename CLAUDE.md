@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Decision Maker is an exploding time-based polling system designed for gitops integration. Polls are submitted via API as markdown templates (file upload or URL), participants vote through a minimal web UI or API using magic links, and results are delivered as markdown — either committed to a git repo (GitLab/Gitea) or emailed as attachments.
+Decision Maker is an exploding time-based polling system designed for gitops integration. Polls are submitted via API as markdown templates (file upload or URL), participants vote through a minimal web UI or API using magic links, and results are delivered as markdown — either committed to a git repo (GitLab/Gitea/GitHub) or emailed as attachments.
 
 The web UI is intentionally minimal: voting, signup, and a landing page only. No poll creation, history, or dashboards in the UI. The primary interface is the API, intended for CI/CD pipelines and bots.
 
@@ -45,12 +45,14 @@ Participants:
 - alice@example.com
 - bob@example.com
 Closes in: 1 hour | 1 day | 1 week | 2 weeks | 3 weeks
+Results delivery: email | git
+Voting delivery: email
 Options:
 - Option A
 - Option B
 ```
 
-No `Pollster:` field — pollster is identified by the API key used to submit. 2-10 options enforced. Duplicate participant emails return an error.
+No `Pollster:` field — pollster is identified by the API key used to submit. 2-10 options enforced. Duplicate participant emails return an error. Results and voting delivery methods are per-poll, set by the pollster, and validated against supported options.
 
 ## Key Design Decisions
 
@@ -60,7 +62,8 @@ No `Pollster:` field — pollster is identified by the API key used to submit. 2
 - **API keys over JWT** — users are bots/CI pipelines, instant revocation matters, single-service architecture
 - **No query param auth** — all API auth via `Authorization: Bearer` header
 - **Voter magic link as API auth** — voters don't need accounts; magic link token in URL path is scoped, one-time, and sufficient for both web and API flows
-- **Debug mode on approve only** — participant vote links returned in approve response, since tokens generated at approval time
+- **Debug mode on approve only** — participant vote links returned in approve response, since tokens generated at approval time. Gated by `ENABLE_DEBUG_MODE=true` ENV var — disabled in production.
+- **Per-poll delivery methods** — results delivery (email attachment or git commit) and voting delivery (email, extensible for slack etc.) set per-poll in markdown, not globally. Git supports GitLab, Gitea, and GitHub.
 - **Polls survive user deletion** — `polls.user_id` FK uses SET NULL
 - **Single background loop** — all scheduled checks in one async loop, 30s interval, no external dependencies
 - **Magic tokens table for signup/rotate** — separate from users table because user may not exist yet (chicken-and-egg at signup time)

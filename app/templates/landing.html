@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Decision Maker{% endblock %}
+{% block content %}
+<h1>Decision Maker</h1>
+<p>A time-based polling system for structured decision-making, designed for gitops workflows.</p>
+
+<div class="card">
+    <h2>How It Works</h2>
+    <ol>
+        <li>Create a poll using a simple markdown template</li>
+        <li>Submit it via the API — you'll get a preview link</li>
+        <li>Review and approve your poll</li>
+        <li>Participants receive voting links via email</li>
+        <li>When the poll closes, results are delivered as markdown</li>
+    </ol>
+</div>
+
+<div class="card">
+    <h2>Markdown Template</h2>
+    <pre>Question: What programming language should we use?
+Participants:
+- alice@example.com
+- bob@example.com
+- charlie@example.com
+Closes in: 1 day
+Results delivery: email
+Voting delivery: email
+Options:
+- Python
+- Go
+- Rust</pre>
+    <p class="muted">Valid "Closes in" values: 1 hour, 1 day, 1 week, 2 weeks, 3 weeks</p>
+    <p class="muted">Results delivery: email (attachment) or git (commit to repo)</p>
+    <p class="muted">Voting delivery: email</p>
+</div>
+
+<div class="card">
+    <h2>Example API Call</h2>
+    <pre>curl -X POST /api/v1/polls \
+  -H "Authorization: Bearer dm_your_api_key" \
+  -F "file=@poll.md"</pre>
+</div>
+
+<div class="card">
+    <h2>Pollster Signup</h2>
+    <p>Want to create and manage polls? Sign up to get an API key.</p>
+    <p class="muted">Signup is for pollsters only. If you received a voting link, just click it — no account needed.</p>
+    <a href="/auth/signup" class="btn">Sign Up for an API Key</a>
+</div>
+{% endblock %}

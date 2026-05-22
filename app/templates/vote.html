@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Vote - Decision Maker{% endblock %}
+{% block content %}
+<h1>Cast Your Vote</h1>
+
+{% if error %}
+<div class="message message-error">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+    <h2>{{ poll.question }}</h2>
+    <p class="muted">Asked by {{ pollster }}</p>
+    {% if poll.closes_at %}
+    <p class="muted">Closes: {{ poll.closes_at.strftime('%Y-%m-%d %H:%M UTC') }}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <form method="post" action="/polls/vote/{{ token }}">
+        <div class="radio-group">
+            {% for option in poll.options %}
+            <label>
+                <input type="radio" name="option" value="{{ option }}" required>
+                {{ option }}
+            </label>
+            {% endfor %}
+        </div>
+
+        <label for="comment">Comment (optional)</label>
+        <textarea id="comment" name="comment" rows="3" placeholder="Any thoughts on your choice..."></textarea>
+
+        <button type="submit" class="btn">Submit Vote</button>
+    </form>
+</div>
+{% endblock %}

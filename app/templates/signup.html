@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Pollster Signup - Decision Maker{% endblock %}
+{% block content %}
+<h1>Pollster Signup</h1>
+<p>Enter your email to receive an API key for creating and managing polls.</p>
+<p class="muted">This is for pollsters who want to create polls. If you received a voting link via email, just click it — no signup needed.</p>
+
+{% if message %}
+<div class="message message-info">{{ message }}</div>
+{% endif %}
+
+<div class="card">
+    <form method="post" action="/auth/signup">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" required placeholder="you@example.com">
+        <button type="submit" class="btn">Send Signup Link</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Forgot or Need to Rotate Your API Key?</h3>
+    <p>Enter the same email above. You'll receive a new magic link, and clicking it will give you a new API key (the old one will be invalidated).</p>
+</div>
+{% endblock %}

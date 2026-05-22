@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Vote Recorded - Decision Maker{% endblock %}
+{% block content %}
+<h1>{% if just_voted %}Vote Recorded!{% else %}Already Voted{% endif %}</h1>
+
+<div class="card">
+    {% if just_voted %}
+    <div class="message message-success">Your vote on "{{ question }}" has been recorded. Thank you!</div>
+    {% else %}
+    <div class="message message-info">Thanks for your previous vote on "{{ question }}".</div>
+    {% endif %}
+    <p>The results will be emailed to you when the poll closes.</p>
+</div>
+{% endblock %}
