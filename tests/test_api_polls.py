@@ -1,4 +1,3 @@
-import io
 from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, patch
 

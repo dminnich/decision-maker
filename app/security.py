@@ -1,11 +1,32 @@
 import hashlib
 import hmac
+import ipaddress
 import secrets
+import socket
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings
+
+
+BLOCKED_NETWORKS = [
+    ipaddress.ip_network("127.0.0.0/8"),
+    ipaddress.ip_network("10.0.0.0/8"),
+    ipaddress.ip_network("172.16.0.0/12"),
+    ipaddress.ip_network("192.168.0.0/16"),
+    ipaddress.ip_network("169.254.0.0/16"),
+    ipaddress.ip_network("::1/128"),
+    ipaddress.ip_network("fc00::/7"),
+    ipaddress.ip_network("fe80::/10"),
+]
+
+
+def validate_url_target(hostname: str) -> None:
+    for info in socket.getaddrinfo(hostname, None):
+        addr = ipaddress.ip_address(info[4][0])
+        if any(addr in net for net in BLOCKED_NETWORKS):
+            raise ValueError("Access to internal network addresses is blocked")
 
 
 def generate_api_key(prefix: str = "dm_") -> str:

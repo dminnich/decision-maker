@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 import structlog
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -63,7 +63,7 @@ async def signup_submit(
     try:
         await send_signup_email(email, verify_url, settings)
     except Exception:
-        pass
+        logger.exception("signup_email_send_failed")
 
     return templates.TemplateResponse(request, "signup.html", {
         "message": "If this email is valid, a signup link has been sent.",

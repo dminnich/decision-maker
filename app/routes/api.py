@@ -75,7 +75,7 @@ async def signup(
     try:
         await send_signup_email(body.email, verify_url, settings)
     except Exception:
-        pass
+        logger.exception("signup_email_send_failed")
 
     return SignupResponse(message="If this email is valid, a signup link has been sent.")
 
@@ -166,9 +166,14 @@ async def create_poll(
         content = raw.decode("utf-8")
     else:
         from urllib.parse import urlparse
+        from app.security import validate_url_target
         parsed = urlparse(url)
         if parsed.scheme not in ("http", "https"):
             raise HTTPException(status_code=400, detail="Only http/https URLs are supported")
+        try:
+            validate_url_target(parsed.hostname)
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
         try:
             async with httpx.AsyncClient(timeout=10.0, follow_redirects=False) as client:
                 resp = await client.get(url)

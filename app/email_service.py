@@ -41,8 +41,8 @@ async def send_email(
     attachment: tuple[str, str] | None = None,
 ) -> None:
     msg = MIMEMultipart()
-    msg["From"] = settings.email_from
-    msg["To"] = to
+    msg["From"] = settings.email_from.replace("\r", "").replace("\n", "")
+    msg["To"] = to.replace("\r", "").replace("\n", "")
     msg["Subject"] = subject.replace("\r", "").replace("\n", "")
     msg.attach(MIMEText(html_body, "html"))
 
