@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from app.models import MagicToken, User
+from app.models import User
 from app.security import generate_api_key, hash_token
 
 
