@@ -4,8 +4,11 @@ services:
     env_file: .env
     restart: unless-stopped
     container_name: decision-maker
+    user: "2022:2022"
+    ports:
+      - "8000:8000"
     volumes:
-      - dm-data:/app/data
+      - /opt/docker/decision-maker/data:/app/data
     depends_on: []
 
   dm-caddy:
@@ -16,12 +19,15 @@ services:
       - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - dm-caddy-data:/data
-      - dm-caddy-config:/config
+      - /opt/docker/decision-maker/caddy-data:/data
+      - /opt/docker/decision-maker/caddy-config:/config
     env_file: .env
     restart: unless-stopped
     depends_on:
       - decision-maker
+    profiles:
+      - caddy
+      - full
 
   dm-postgres:
     container_name: dm-postgres
@@ -29,12 +35,6 @@ services:
     env_file: .env
     restart: unless-stopped
     volumes:
-      - dm-postgres-data:/var/lib/postgresql/data
+      - /opt/docker/decision-maker/postgres-data:/var/lib/postgresql/data
     profiles:
-      - postgres
-
-volumes:
-  dm-data:
-  dm-caddy-data:
-  dm-caddy-config:
-  dm-postgres-data:
+      - full

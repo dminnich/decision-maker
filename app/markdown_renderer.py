@@ -9,16 +9,16 @@ def render_results(poll, participants) -> str:
     lines.append("")
 
     pollster_email = poll.user.email if poll.user else "Unknown (account deleted)"
-    lines.append(f"**Pollster:** {pollster_email}")
-    lines.append(f"**Opened at:** {_fmt_dt(poll.opened_at)}")
-    lines.append(f"**Approved at:** {_fmt_dt(poll.approved_at)}")
-    lines.append(f"**Closed at:** {_fmt_dt(poll.closed_at)}")
-    lines.append(f"**Results delivery:** {poll.results_delivery}")
+    lines.append(f"**Pollster:** {pollster_email}  ")
+    lines.append(f"**Opened at:** {_fmt_dt(poll.opened_at)}  ")
+    lines.append(f"**Approved at:** {_fmt_dt(poll.approved_at)}  ")
+    lines.append(f"**Closed at:** {_fmt_dt(poll.closed_at)}  ")
+    lines.append(f"**Results delivery:** {poll.results_delivery}  ")
     lines.append(f"**Voting delivery:** {poll.voting_delivery}")
     lines.append("")
 
     if poll.force_close_comment:
-        lines.append("> **Notice:** This poll was closed by the pollster before its scheduled end date and before full participation.")
+        lines.append("> **Notice:** This poll was closed by the pollster before its scheduled end date and before full participation.  ")
         lines.append(f"> **Reason:** {poll.force_close_comment}")
         lines.append("")
 
@@ -60,7 +60,7 @@ def render_results(poll, participants) -> str:
     for p in sorted(participants, key=lambda x: x.email):
         voted = "Yes" if p.voted_at else "No"
         choice = p.voted_option or "-"
-        comment = p.comment or "-"
+        comment = p.comment.replace("\r\n", "\n").replace("\r", "\n").replace("|", "\\|").replace("\n", " <br> ") if p.comment else "-"
         lines.append(f"| {p.email} | {voted} | {choice} | {comment} |")
 
     lines.append("")

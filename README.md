@@ -26,11 +26,14 @@ Short, enforced deadlines force conversations to turn into structured outcome. T
 
 - Docker and Docker Compose
 
-### Setup
-
-Copy the example env file and fill in required values:
+### Configuration
 
 ```bash
+# Clone the repo
+git clone <repo-url> decision-maker
+cd decision-maker
+
+# Create the .env file from the example and edit it
 cp .env.example .env
 ```
 
@@ -56,29 +59,69 @@ Optional git delivery:
 | `GIT_BRANCH` | Target branch (default: `main`) |
 | `GIT_RESULTS_DIR` | Directory for result files (default: `decisions/`) |
 
-### Start
+
+
+### Host directory setup
+
+The app stores data under `/opt/docker/decision-maker/` on the host. Create the directory structure, set ownership to UID/GID 2022 (the container user), create the SQLite database file, and set the SELinux context.
 
 ```bash
-# SQLite (development/small deployments)
-docker compose up -d
+# Create directories
+sudo mkdir -p /opt/docker/decision-maker/{data,caddy-data,caddy-config,postgres-data}
 
-# PostgreSQL
-docker compose --profile postgres up -d
+# Create the SQLite database file
+sudo touch /opt/docker/decision-maker/data/decision_maker.db
+
+# Set ownership to the container user (UID/GID 2022)
+sudo chown -R 2022:2022 /opt/docker/decision-maker
+
+# Set SELinux context to allow container access
+sudo semanage fcontext -a -t container_file_t "/opt/docker/decision-maker(/.*)?"
+sudo restorecon -Rv /opt/docker/decision-maker
 ```
 
-The app runs behind Caddy at ports 80/443. Set `DOMAIN` in your `.env` to your public domain for automatic TLS via Let's Encrypt. Defaults to `localhost` with a self-signed cert.
+If `semanage` is not installed, install it with:
 
-### Without Caddy (external reverse proxy)
-
-Add a `ports` mapping to the `decision-maker` service in `docker-compose.yml` and remove the `dm-caddy` service:
-
-```yaml
-decision-maker:
-  ports:
-    - "8000:8000"
+```bash
+sudo dnf install policycoreutils-python-utils   # Fedora/RHEL
 ```
 
-Then point your reverse proxy at `localhost:8000`.
+
+### Starting it
+
+The app supports docker and podman and three profiles depending on your setup:
+
+**App only** (default) — SQLite, no reverse proxy, port 8000 exposed directly. Good for development or when you have your own reverse proxy.
+
+```bash
+sudo docker compose up -d --build && sudo docker compose logs -f
+```
+
+Access at `http://localhost:8000`.
+
+**App + Caddy** — Adds Caddy as a reverse proxy with automatic TLS. Set `DOMAIN` in `.env` to your hostname for Let's Encrypt certs, or leave as `localhost` for self-signed.
+
+```bash
+sudo docker compose --profile caddy up -d --build
+```
+
+Access at `https://your-domain` (ports 80/443).
+
+**App + Caddy + PostgreSQL** — Full production stack. Set `DATABASE_URL=postgresql+psycopg://user:password@dm-postgres:5432/decision_maker` in `.env` along with `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB`.
+
+```bash
+sudo docker compose --profile full up -d --build
+```
+
+### Stopping it
+
+```bash
+# Stop whichever profile you started
+sudo docker compose down                    # app only
+sudo docker compose --profile caddy down    # app + caddy
+sudo docker compose --profile full down     # app + caddy + postgres
+```
+
 
 ---
 

@@ -14,7 +14,7 @@ async def lifespan(app: FastAPI):
     setup_logging(settings.log_level, settings.log_output)
     init_engine(settings.database_url)
 
-    import app.models  # noqa: F401 -- ensure all models are registered
+    import app.models  # noqa: F401
     from app.database import engine as db_engine
     async with db_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
